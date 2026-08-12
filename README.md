@@ -99,6 +99,27 @@ app
 
 ---
 
+# 📦 Download APK
+
+You can download and install the latest **Alpha Player APK** from the GitHub Releases section.
+
+### 📱 Latest APK
+
+👉 **[Download Alpha Player APK](https://github.com/suryakushwaha3/Alpha_Player/releases/latest)**
+
+> ⚠️ **Note:** The APK is provided for testing and development purposes.
+> Make sure your Android device allows installation from the required source.
+
+### 📌 Installation
+
+1. Download the latest APK from **Releases**.
+2. Open the downloaded APK file.
+3. Allow installation if Android asks for permission.
+4. Install **Alpha Player**.
+5. Launch the application and enjoy.
+
+---
+
 # 📸 Screenshots
 
 ## 🔐 Login Screen
@@ -242,6 +263,6 @@ See the [LICENSE](LICENSE) file for more information.
 
 ---
 
-## ⭐ Support
+# ⭐ Support
 
 If you like this project, don't forget to give it a ⭐ **Star** on GitHub!
