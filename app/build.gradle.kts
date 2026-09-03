@@ -16,8 +16,8 @@ android {
         applicationId = "com.example.alphaplayer"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "v2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -54,8 +54,8 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
-
     packaging {
         jniLibs {
             keepDebugSymbols += listOf("**/*.so")
@@ -127,4 +127,9 @@ dependencies {
     // Activity & Fragment
     implementation("androidx.fragment:fragment-ktx:1.8.1")
     implementation("androidx.activity:activity-ktx:1.9.0")
-}
+
+
+    //Encrytption and decryption
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
+
+ }

@@ -1,21 +1,22 @@
+
 package com.example.alphaplayer.ui.screens.auth
 
 import android.app.Activity
 import androidx.compose.animation.*
-import androidx.compose.animation.core.*
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -23,25 +24,23 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.alphaplayer.R
 import com.example.alphaplayer.data.repository.M3URepository
 import com.example.alphaplayer.ui.navigation.MyNavRoutes
-import com.example.alphaplayer.viewmodel.AuthViewModel
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.milliseconds
 
-// Helper Composable to keep UI responsive & auto-scaled on every phone screen
 @Composable
 fun SplashAutoScaledBox(
     targetDesignWidthDp: Float = 390f,
@@ -71,10 +70,9 @@ fun SplashAutoScaledBox(
 fun SplashScreen(
     navController: NavHostController
 ) {
-    val authViewModel: AuthViewModel = viewModel()
     val repository = M3URepository()
+    var startAnimation by remember { mutableStateOf(false) }
 
-    // Fixed Status Bar Icons visibility for Dark Cyber Background
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -84,47 +82,48 @@ fun SplashScreen(
     }
 
     LaunchedEffect(Unit) {
-        // Maximum wait — background parallel loading
-        withTimeoutOrNull(10000L.milliseconds) {
+        startAnimation = true
+
+        // 1. BACKGROUND DATA PRELOAD (Non-blocking: Yeh background mein silently load hota rahega)
+        launch(Dispatchers.IO) {
             try {
                 val firestore = FirebaseFirestore.getInstance()
+                val playlistDoc = firestore.collection("settings").document("playlist").get().await()
+                val moviesDoc = firestore.collection("settings").document("movies").get().await()
 
-                coroutineScope {
-                    val playlistTask = async(Dispatchers.IO) {
-                        firestore.collection("settings").document("playlist").get().await()
-                    }
-                    val moviesTask = async(Dispatchers.IO) {
-                        firestore.collection("settings").document("movies").get().await()
-                    }
+                val homeUrl = playlistDoc.getString("playlistUrl")
+                val moviesUrl = moviesDoc.getString("url")
 
-                    val playlistDocument = playlistTask.await()
-                    val moviesDocument = moviesTask.await()
-
-                    val homePlaylistUrl = playlistDocument.getString("playlistUrl")
-                    val moviesPlaylistUrl = moviesDocument.getString("url")
-
-                    val jobs = mutableListOf<kotlinx.coroutines.Deferred<Unit>>()
-
-                    if (!homePlaylistUrl.isNullOrEmpty()) {
-                        jobs.add(async(Dispatchers.IO) { repository.preloadPlaylist(homePlaylistUrl) })
-                    }
-                    if (!moviesPlaylistUrl.isNullOrEmpty()) {
-                        jobs.add(async(Dispatchers.IO) { repository.preloadPlaylist(moviesPlaylistUrl) })
-                    }
-
-                    jobs.forEach { it.await() }
+                if (!homeUrl.isNullOrEmpty()) {
+                    repository.preloadPlaylist(homeUrl)
+                }
+                if (!moviesUrl.isNullOrEmpty()) {
+                    repository.preloadPlaylist(moviesUrl)
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
             }
         }
 
-        // Fast Navigation
-        val targetRoute = if (authViewModel.isUserLoggedIn()) {
-            MyNavRoutes.HomeScreen
-        } else {
-            MyNavRoutes.LoginScreen
-        }
+        // 2. AUTH & EMAIL VERIFICATION CHECK WITH TIMEOUT
+        val targetRoute = withTimeoutOrNull(4000L.milliseconds) {
+            val currentUser = FirebaseAuth.getInstance().currentUser
+            if (currentUser != null) {
+                try {
+                    currentUser.reload().await()
+                    if (currentUser.isEmailVerified) {
+                        MyNavRoutes.HomeScreen
+                    } else {
+                        FirebaseAuth.getInstance().signOut()
+                        MyNavRoutes.LoginScreen
+                    }
+                } catch (e: Exception) {
+                    MyNavRoutes.LoginScreen
+                }
+            } else {
+                MyNavRoutes.LoginScreen
+            }
+        } ?: MyNavRoutes.LoginScreen // Agar timeout ho jaye toh safe side login screen par bhej dein
 
         navController.navigate(targetRoute) {
             popUpTo(MyNavRoutes.SplashScreen) {
@@ -134,34 +133,11 @@ fun SplashScreen(
         }
     }
 
-    // Multi-Layer Dynamic Background Pulse Animation
-    val infiniteTransition = rememberInfiniteTransition(label = "EliteBackgroundPulse")
-    val scaleAnim by infiniteTransition.animateFloat(
-        initialValue = 0.85f,
-        targetValue = 1.15f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(4000, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "OrbScale"
-    )
-
-    val alphaAnim by infiniteTransition.animateFloat(
-        initialValue = 0.2f,
-        targetValue = 0.45f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2500, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "OrbAlpha"
-    )
-
-    // Deep Cyber-Purple / Obsidian Gradient Theme
-    val gradientBrush = Brush.verticalGradient(
+    val backgroundBrush = Brush.verticalGradient(
         colors = listOf(
-            Color(0xFF030108), // Almost Pitch Black Violet
-            Color(0xFF0A0314), // Ultra Dark Deep Purple
-            Color(0xFF17082B)  // Rich Dark Magenta-Violet Shade
+            Color(0xFF000000),
+            Color(0xFF0B0B0B),
+            Color(0xFF140303)
         )
     )
 
@@ -169,72 +145,115 @@ fun SplashScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(gradientBrush)
-                .padding(20.dp),
+                .background(brush = backgroundBrush),
             contentAlignment = Alignment.Center
         ) {
-            // Dynamic Glowing Neon Orb for Depth
-            Box(
-                modifier = Modifier
-                    .size(320.dp)
-                    .scale(scaleAnim)
-                    .blur(140.dp)
-                    .background(Color(0xFFC026D3).copy(alpha = alphaAnim), CircleShape)
-            )
-
-            // Smooth Logo & Content Entrance Animation
-            var visibleState by remember { mutableStateOf(false) }
-            LaunchedEffect(Unit) {
-                visibleState = true
-            }
-
-            AnimatedVisibility(
-                visible = visibleState,
-                enter = fadeIn(animationSpec = tween(700)) +
-                        scaleIn(initialScale = 0.85f, animationSpec = tween(700, easing = FastOutSlowInEasing)),
-                modifier = Modifier.fillMaxSize()
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier.padding(24.dp)
             ) {
-                Column(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
+                AnimatedVisibility(
+                    visible = startAnimation,
+                    enter = scaleIn(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessLow
+                        )
+                    ) + fadeIn(animationSpec = tween(1000))
                 ) {
-                    // Adjusted Logo Container with Balanced RoundedCornerShape and Glow
                     Box(
                         modifier = Modifier
-                            .size(105.dp)
-                            .shadow(20.dp, RoundedCornerShape(26.dp), spotColor = Color(0xFFC026D3))
-                            .border(1.dp, Color(0xFFD946EF).copy(alpha = 0.5f), RoundedCornerShape(26.dp))
-                            .background(Color(0xFF130624), RoundedCornerShape(26.dp)),
+                            .size(120.dp)
+                            .shadow(elevation = 32.dp, shape = RoundedCornerShape(32.dp), spotColor = Color(0xFFE50914))
+                            .clip(RoundedCornerShape(32.dp))
+                            .background(
+                                Brush.linearGradient(
+                                    colors = listOf(
+                                        Color(0xFF1F1F1F),
+                                        Color(0xFF0D0D0D)
+                                    )
+                                )
+                            )
+                            .border(
+                                width = 1.5.dp,
+                                brush = Brush.linearGradient(
+                                    colors = listOf(Color(0xFFE50914), Color.Transparent, Color(0xFF831010))
+                                ),
+                                shape = RoundedCornerShape(32.dp)
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.alpha),
                             contentDescription = "App Logo",
                             modifier = Modifier
-                                .size(78.dp)
+                                .size(75.dp)
                                 .clip(RoundedCornerShape(20.dp))
                         )
                     }
+                }
 
-                    Spacer(modifier = Modifier.height(28.dp))
+                Spacer(modifier = Modifier.height(36.dp))
 
+                AnimatedVisibility(
+                    visible = startAnimation,
+                    enter = slideInVertically(
+                        initialOffsetY = { it / 2 },
+                        animationSpec = tween(1000, delayMillis = 200)
+                    ) + fadeIn(animationSpec = tween(1000, delayMillis = 200))
+                ) {
                     Text(
                         text = "Alpha Player",
-                        fontSize = 32.sp,
-                        fontWeight = FontWeight.Black,
                         color = Color.White,
-                        letterSpacing = 0.5.sp
+                        fontSize = 38.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 1.8.sp
                     )
+                }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
+                AnimatedVisibility(
+                    visible = startAnimation,
+                    enter = fadeIn(animationSpec = tween(1000, delayMillis = 400))
+                ) {
                     Text(
                         text = "Movies • Web Series • Entertainment",
+                        color = Color(0xFFB3B3B3),
                         fontSize = 13.sp,
-                        color = Color(0xFFD8B4FE),
-                        letterSpacing = 0.5.sp
+                        fontWeight = FontWeight.Medium,
+                        textAlign = TextAlign.Center,
+                        letterSpacing = 0.8.sp
                     )
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(bottom = 52.dp),
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                AnimatedVisibility(
+                    visible = startAnimation,
+                    enter = fadeIn(animationSpec = tween(1000, delayMillis = 600))
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            color = Color(0xFFE50914),
+                            strokeWidth = 2.5.dp
+                        )
+                        Spacer(modifier = Modifier.height(14.dp))
+                        Text(
+                            text = "Loading Streams & Content",
+                            color = Color.White.copy(alpha = 0.5f),
+                            fontSize = 11.sp,
+                            letterSpacing = 1.5.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
             }
         }

@@ -5,42 +5,42 @@ import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.LockReset
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.example.alphaplayer.R
 import com.example.alphaplayer.viewmodel.AuthViewModel
 
-// Helper Composable to keep UI responsive & auto-scaled on every phone screen
 @Composable
 fun ForgotPasswordAutoScaledBox(
     targetDesignWidthDp: Float = 390f,
@@ -66,7 +66,6 @@ fun ForgotPasswordAutoScaledBox(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ForgotPasswordScreen(navController: NavHostController) {
     val context = LocalContext.current
@@ -74,7 +73,6 @@ fun ForgotPasswordScreen(navController: NavHostController) {
     var email by remember { mutableStateOf("") }
     var isLoading by remember { mutableStateOf(false) }
 
-    // Fixed Status Bar Icons visibility for Dark Cyber Background
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -83,55 +81,24 @@ fun ForgotPasswordScreen(navController: NavHostController) {
         }
     }
 
-    // Multi-Layer Dynamic Background Pulse Animation
-    val infiniteTransition = rememberInfiniteTransition(label = "EliteBackgroundPulse")
-    val scaleAnim by infiniteTransition.animateFloat(
-        initialValue = 0.85f,
-        targetValue = 1.15f,
+    // Infinite transition for animated red border effect matching Login and SignUp screens
+    val infiniteTransition = rememberInfiniteTransition(label = "borderGlow")
+    val animatedColor by infiniteTransition.animateColor(
+        initialValue = Color(0xFFE50914).copy(alpha = 0.2f),
+        targetValue = Color(0xFFE50914),
         animationSpec = infiniteRepeatable(
-            animation = tween(4000, easing = FastOutSlowInEasing),
+            animation = tween(1500, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "OrbScale"
-    )
-
-    val alphaAnim by infiniteTransition.animateFloat(
-        initialValue = 0.2f,
-        targetValue = 0.45f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2500, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "OrbAlpha"
-    )
-
-    // Much Darker & Deep Cyber-Purple / Obsidian Gradient Theme (Matching Login & SignUp)
-    val gradientBrush = Brush.verticalGradient(
-        colors = listOf(
-            Color(0xFF030108), // Almost Pitch Black Violet
-            Color(0xFF0A0314), // Ultra Dark Deep Purple
-            Color(0xFF17082B)  // Rich Dark Magenta-Violet Shade
-        )
+        label = "colorAnim"
     )
 
     ForgotPasswordAutoScaledBox {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(gradientBrush)
-                .padding(20.dp),
-            contentAlignment = Alignment.Center
+                .background(Color(0xFF0B0B0E))
         ) {
-            // Dynamic Glowing Neon Orb for Depth (Intense Neon Magenta Glow)
-            Box(
-                modifier = Modifier
-                    .size(320.dp)
-                    .scale(scaleAnim)
-                    .blur(140.dp)
-                    .background(Color(0xFFC026D3).copy(alpha = alphaAnim), CircleShape)
-            )
-
-            // Smooth Card Entrance Animation
             var visibleState by remember { mutableStateOf(false) }
             LaunchedEffect(Unit) {
                 visibleState = true
@@ -144,208 +111,307 @@ fun ForgotPasswordScreen(navController: NavHostController) {
                         scaleIn(initialScale = 0.92f, animationSpec = tween(700)),
                 modifier = Modifier
                     .fillMaxSize()
-                    .statusBarsPadding()
                     .navigationBarsPadding()
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 4.dp, vertical = 16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // Back Button Top Alignment
+                    // --- TOP CINEMATIC POSTER IMAGE WITH BACK BUTTON ---
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(bottom = 12.dp),
-                        contentAlignment = Alignment.CenterStart
+                            .height(280.dp),
+                        contentAlignment = Alignment.TopStart
                     ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.login), // Same banner image
+                            contentDescription = "Movie Posters Background",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                        )
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    Brush.verticalGradient(
+                                        colors = listOf(
+                                            Color.Transparent,
+                                            Color(0xFF0B0B0E).copy(alpha = 0.7f),
+                                            Color(0xFF0B0B0E)
+                                        )
+                                    )
+                                )
+                        )
+
+                        // Back Button placed on top of the banner
                         IconButton(
                             onClick = { navController.popBackStack() },
-                            colors = IconButtonDefaults.iconButtonColors(
-                                containerColor = Color(0xFF130624)
-                            ),
-                            modifier = Modifier.border(1.dp, Color(0xFFD946EF).copy(alpha = 0.3f), CircleShape)
+                            modifier = Modifier
+                                .statusBarsPadding()
+                                .padding(16.dp)
+                                .size(40.dp)
+                                .background(Color(0xFF0B0B0E).copy(alpha = 0.6f), RoundedCornerShape(12.dp))
+                                .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(12.dp))
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = "Back",
-                                tint = Color(0xFFD946EF)
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     }
 
-                    // Header Icon Container with Glow
-                    Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = Color(0xFF130624),
-                        modifier = Modifier
-                            .size(76.dp)
-                            .border(1.dp, Color(0xFFD946EF).copy(alpha = 0.5f), RoundedCornerShape(24.dp))
-                            .shadow(16.dp, RoundedCornerShape(24.dp), spotColor = Color(0xFFC026D3))
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Outlined.LockReset,
-                                contentDescription = null,
-                                tint = Color(0xFFD946EF),
-                                modifier = Modifier.size(36.dp)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Title & Description
-                    Text(
-                        text = "Forgot Password? 🔐",
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color.White,
-                        letterSpacing = 0.5.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    Text(
-                        text = "Don't worry! Enter your registered email address below to receive a password reset link.",
-                        fontSize = 13.sp,
-                        color = Color(0xFFD8B4FE),
-                        textAlign = TextAlign.Center,
-                        lineHeight = 18.sp,
-                        modifier = Modifier.padding(horizontal = 12.dp)
-                    )
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    // Main Form Card (Bigger top/bottom padding matching Login and SignUp screens)
-                    Card(
+                    // --- FORGOT PASSWORD CONTAINER SECTION ---
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .shadow(elevation = 32.dp, shape = RoundedCornerShape(32.dp), spotColor = Color(0xFFC026D3))
-                            .border(
-                                width = 1.dp,
-                                brush = Brush.verticalGradient(
-                                    colors = listOf(Color.White.copy(alpha = 0.2f), Color.White.copy(alpha = 0.03f))
-                                ),
-                                shape = RoundedCornerShape(32.dp)
-                            ),
-                        shape = RoundedCornerShape(32.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF0B0415).copy(alpha = 0.85f)),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
+                            .padding(horizontal = 16.dp)
+                            .offset(y = (-20).dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Column(
+                        Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 24.dp, vertical = 32.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                                .shadow(elevation = 24.dp, shape = RoundedCornerShape(24.dp), spotColor = Color.Black)
+                                .border(
+                                    width = 1.5.dp,
+                                    color = animatedColor, // Animated red glowing border matching Login/SignUp
+                                    shape = RoundedCornerShape(24.dp)
+                                ),
+                            shape = RoundedCornerShape(24.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFF121218).copy(alpha = 0.90f)),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 10.dp)
                         ) {
-                            OutlinedTextField(
-                                value = email,
-                                onValueChange = { email = it.trim() },
-                                modifier = Modifier.fillMaxWidth(),
-                                label = { Text("Email Address", color = Color(0xFFC084FC)) },
-                                placeholder = { Text("example@gmail.com", color = Color(0xFF4A1D70)) },
-                                leadingIcon = {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp, vertical = 24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                // Top Lock Icon Container
+                                Box(
+                                    modifier = Modifier
+                                        .size(64.dp)
+                                        .background(Color(0xFF0A0A0E), RoundedCornerShape(20.dp))
+                                        .border(1.dp, Color(0xFFE50914).copy(alpha = 0.4f), RoundedCornerShape(20.dp)),
+                                    contentAlignment = Alignment.Center
+                                ) {
                                     Icon(
-                                        imageVector = Icons.Outlined.Email,
+                                        imageVector = Icons.Default.Lock,
                                         contentDescription = null,
-                                        tint = Color(0xFFC084FC)
+                                        tint = Color(0xFFE50914),
+                                        modifier = Modifier.size(28.dp)
                                     )
-                                },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                                singleLine = true,
-                                shape = RoundedCornerShape(16.dp),
-                                enabled = !isLoading,
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = Color(0xFFD946EF),
-                                    unfocusedBorderColor = Color(0xFF3B0764),
-                                    focusedLabelColor = Color(0xFFD946EF),
-                                    focusedTextColor = Color.White,
-                                    unfocusedTextColor = Color.White,
-                                    focusedContainerColor = Color(0xFF130624),
-                                    unfocusedContainerColor = Color(0xFF130624)
+                                }
+
+                                Spacer(modifier = Modifier.height(16.dp))
+
+                                // Header Text
+                                Text(
+                                    text = "Forgot Password?",
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
                                 )
-                            )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "No worries! Enter your email address and we'll send you a link to reset your password.",
+                                    fontSize = 11.sp,
+                                    color = Color(0xFF888888),
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                    modifier = Modifier.padding(horizontal = 8.dp)
+                                )
 
-                            Spacer(modifier = Modifier.height(24.dp))
+                                Spacer(modifier = Modifier.height(20.dp))
 
-                            Button(
-                                onClick = {
-                                    if (email.isBlank()) {
-                                        Toast.makeText(context, "Please enter your email", Toast.LENGTH_SHORT).show()
-                                    } else {
-                                        isLoading = true
-                                        authViewModel.checkEmailExists(email) { exists ->
-                                            if (exists) {
-                                                authViewModel.resetPassword(email) { success, message ->
-                                                    isLoading = false
-                                                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-                                                    if (success) {
-                                                        navController.popBackStack()
+                                // Email Field
+                                OutlinedTextField(
+                                    value = email,
+                                    onValueChange = { email = it.trim() },
+                                    placeholder = { Text("Enter your email", color = Color(0xFF666666), fontSize = 12.sp) },
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Default.Email,
+                                            contentDescription = null,
+                                            tint = Color(0xFF666666),
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(52.dp),
+                                    shape = RoundedCornerShape(14.dp),
+                                    enabled = !isLoading,
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedBorderColor = Color(0xFFE50914),
+                                        unfocusedBorderColor = Color.White.copy(alpha = 0.08f),
+                                        focusedTextColor = Color.White,
+                                        unfocusedTextColor = Color.White,
+                                        focusedContainerColor = Color(0xFF0A0A0E).copy(alpha = 0.6f),
+                                        unfocusedContainerColor = Color(0xFF0A0A0E).copy(alpha = 0.6f)
+                                    )
+                                )
+
+                                Spacer(modifier = Modifier.height(16.dp))
+
+                                // Send Reset Link Button
+                                Button(
+                                    onClick = {
+                                        if (email.isBlank()) {
+                                            Toast.makeText(context, "Please enter your email", Toast.LENGTH_SHORT).show()
+                                        } else {
+                                            isLoading = true
+                                            authViewModel.checkEmailExists(email) { exists ->
+                                                if (exists) {
+                                                    authViewModel.resetPassword(email) { success, message ->
+                                                        isLoading = false
+                                                        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                                                        if (success) {
+                                                            navController.popBackStack()
+                                                        }
                                                     }
+                                                } else {
+                                                    isLoading = false
+                                                    Toast.makeText(context, "No account found with this email.", Toast.LENGTH_LONG).show()
                                                 }
-                                            } else {
-                                                isLoading = false
-                                                Toast.makeText(context, "No account found with this email.", Toast.LENGTH_LONG).show()
+                                            }
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(46.dp)
+                                        .shadow(elevation = 8.dp, shape = RoundedCornerShape(14.dp), spotColor = Color(0xFFE50914)),
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                                    contentPadding = PaddingValues(0.dp),
+                                    enabled = !isLoading
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(
+                                                Brush.horizontalGradient(
+                                                    colors = listOf(Color(0xFFD30813), Color(0xFFFF1E2A))
+                                                ),
+                                                shape = RoundedCornerShape(14.dp)
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (isLoading) {
+                                            CircularProgressIndicator(
+                                                color = Color.White,
+                                                modifier = Modifier.size(20.dp),
+                                                strokeWidth = 2.dp
+                                            )
+                                        } else {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.Center
+                                            ) {
+                                                Text(
+                                                    text = "Send Reset Link",
+                                                    fontSize = 13.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = Color.White
+                                                )
+                                                Spacer(modifier = Modifier.width(8.dp))
+                                                Icon(
+                                                    imageVector = androidx.compose.material.icons.Icons.Default.ArrowForward,
+                                                    contentDescription = null,
+                                                    tint = Color.White,
+                                                    modifier = Modifier.size(15.dp)
+                                                )
                                             }
                                         }
                                     }
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(52.dp)
-                                    .shadow(elevation = 12.dp, shape = RoundedCornerShape(16.dp), spotColor = Color(0xFFC026D3)),
-                                shape = RoundedCornerShape(16.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-                                contentPadding = PaddingValues(0.dp),
-                                enabled = email.isNotBlank() && !isLoading
-                            ) {
-                                Box(
+                                }
+
+                                // Divider
+                                Row(
                                     modifier = Modifier
-                                        .fillMaxSize()
-                                        .background(
-                                            Brush.horizontalGradient(
-                                                colors = listOf(Color(0xFF7E22CE), Color(0xFF9333EA), Color(0xFFC084FC))
-                                            ),
-                                            shape = RoundedCornerShape(16.dp)
-                                        ),
-                                    contentAlignment = Alignment.Center
+                                        .fillMaxWidth()
+                                        .padding(vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    if (isLoading) {
-                                        CircularProgressIndicator(
-                                            modifier = Modifier.size(24.dp),
-                                            color = Color.White,
-                                            strokeWidth = 2.5.dp
+                                    HorizontalDivider(modifier = Modifier.weight(1f), color = Color.White.copy(alpha = 0.08f))
+                                    Text(
+                                        text = "or continue with",
+                                        modifier = Modifier.padding(horizontal = 8.dp),
+                                        fontSize = 10.sp,
+                                        color = Color(0xFF555555)
+                                    )
+                                    HorizontalDivider(modifier = Modifier.weight(1f), color = Color.White.copy(alpha = 0.08f))
+                                }
+
+                                // Google Button (UI placeholder matching login screen)
+                                OutlinedButton(
+                                    onClick = {
+                                        Toast.makeText(context, "Please use login screen for Google sign-in", Toast.LENGTH_SHORT).show()
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(42.dp),
+                                    shape = RoundedCornerShape(14.dp),
+                                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)),
+                                    colors = ButtonDefaults.outlinedButtonColors(
+                                        containerColor = Color(0xFF0F0F14).copy(alpha = 0.8f),
+                                        contentColor = Color.White
+                                    ),
+                                    enabled = !isLoading
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.Center
+                                    ) {
+                                        Image(
+                                            painter = painterResource(id = R.drawable.google),
+                                            contentDescription = "Google Logo",
+                                            modifier = Modifier.size(16.dp)
                                         )
-                                    } else {
+                                        Spacer(modifier = Modifier.width(8.dp))
                                         Text(
-                                            text = "Send Reset Link",
-                                            fontSize = 16.sp,
+                                            text = "Continue with Google",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            color = Color.White
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(14.dp))
+
+                                // Footer login redirection
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "Remember your password? ",
+                                        fontSize = 11.sp,
+                                        color = Color(0xFF888888)
+                                    )
+                                    TextButton(
+                                        onClick = { navController.popBackStack() },
+                                        contentPadding = PaddingValues(0.dp)
+                                    ) {
+                                        Text(
+                                            text = "Login",
+                                            fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color.White,
-                                            letterSpacing = 0.5.sp
+                                            color = Color(0xFFE50914)
                                         )
                                     }
                                 }
                             }
                         }
-                    }
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    TextButton(
-                        onClick = { navController.popBackStack() },
-                        enabled = !isLoading
-                    ) {
-                        Text(
-                            text = "Back to Login",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFFF472B6)
-                        )
                     }
                 }
             }

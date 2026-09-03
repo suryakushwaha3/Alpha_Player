@@ -1,13 +1,14 @@
 package com.example.alphaplayer.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.alphaplayer.data.model.UserModel
 import com.example.alphaplayer.data.repository.AuthRepository
 import kotlinx.coroutines.launch
 
-class AuthViewModel : ViewModel() {
-    private val repository = AuthRepository()
+class AuthViewModel(application: Application) : AndroidViewModel(application) {
+    private val repository = AuthRepository(application)
 
     fun login(
         email: String, password: String, result: (Boolean, String) -> Unit

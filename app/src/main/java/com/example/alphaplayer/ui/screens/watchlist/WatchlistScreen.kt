@@ -57,79 +57,86 @@ fun WatchlistScreen(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFF0B0B0E),
-                        Color.Black
+                        Color(0xFF09090C),
+                        Color(0xFF020204)
                     )
                 )
             )
-            .statusBarsPadding()
             .padding(
                 top = padding.calculateTopPadding(),
                 bottom = padding.calculateBottomPadding()
             )
     ) {
         // ---------------------------------------------------------------------
-        // Attractive Top Header Section
+        // Modern Cinematic Header Section (Fixed alignment)
         // ---------------------------------------------------------------------
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .padding(horizontal = 20.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color(0xFFE50914).copy(alpha = 0.15f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.History,
-                            contentDescription = null,
-                            tint = Color(0xFFE50914),
-                            modifier = Modifier.size(20.dp)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(
+                                    Color(0xFFE50914).copy(alpha = 0.25f),
+                                    Color(0xFFE50914).copy(alpha = 0.05f)
+                                )
+                            )
                         )
-                    }
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Text(
-                        text = "Recently Watched",
-                        color = Color.White,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold
+                        .border(
+                            1.dp,
+                            Color(0xFFE50914).copy(alpha = 0.4f),
+                            RoundedCornerShape(12.dp)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.History,
+                        contentDescription = null,
+                        tint = Color(0xFFE50914),
+                        modifier = Modifier.size(20.dp)
                     )
                 }
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.width(14.dp))
 
-                Text(
-                    text = "Continue where you left off",
-                    color = Color.Gray.copy(alpha = 0.9f),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Normal
-                )
+                Column {
+                    Text(
+                        text = "Watch History",
+                        color = Color.White,
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "Continue your entertainment",
+                        color = Color.Gray.copy(alpha = 0.8f),
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
 
-            // Glassmorphism Style Clear All Button
             if (watchedMovies.isNotEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(Color.White.copy(alpha = 0.05f))
-                        .border(
-                            width = 1.dp,
-                            color = Color(0xFFE50914).copy(alpha = 0.3f),
-                            shape = RoundedCornerShape(20.dp)
-                        )
-                        .clickable { WatchlistManager.clearWatchlist() }
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                Surface(
+                    onClick = { WatchlistManager.clearWatchlist() },
+                    shape = RoundedCornerShape(24.dp),
+                    color = Color.White.copy(alpha = 0.05f),
+                    border = BorderStroke(1.dp, Color(0xFFE50914).copy(alpha = 0.25f)),
+                    modifier = Modifier.height(34.dp)
                 ) {
                     Row(
+                        modifier = Modifier.padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
@@ -137,13 +144,13 @@ fun WatchlistScreen(
                             imageVector = Icons.Default.DeleteSweep,
                             contentDescription = "Clear All",
                             tint = Color(0xFFE50914),
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(15.dp)
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(5.dp))
                         Text(
-                            text = "Clear",
-                            color = Color.White,
-                            fontSize = 12.sp,
+                            text = "Clear All",
+                            color = Color.White.copy(alpha = 0.9f),
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -156,34 +163,35 @@ fun WatchlistScreen(
         // ---------------------------------------------------------------------
         if (watchedMovies.isEmpty()) {
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 32.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                    modifier = Modifier.padding(24.dp)
+                    verticalArrangement = Arrangement.Center
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(80.dp)
+                            .size(88.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF141419))
-                            .border(1.dp, Color(0xFF22222D), CircleShape),
+                            .background(Color(0xFF13131A))
+                            .border(1.dp, Color(0xFF262633), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.PlayArrow,
                             contentDescription = "Empty History",
-                            tint = Color(0xFFE50914).copy(alpha = 0.7f),
-                            modifier = Modifier.size(38.dp)
+                            tint = Color(0xFFE50914).copy(alpha = 0.8f),
+                            modifier = Modifier.size(40.dp)
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(18.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
 
                     Text(
-                        text = "Your Watchlist is Empty",
+                        text = "No Watch History Found",
                         color = Color.White,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
@@ -192,10 +200,11 @@ fun WatchlistScreen(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     Text(
-                        text = "Movies and TV Shows you watch will automatically show up here.",
+                        text = "Streams and videos you play will automatically appear here for quick access.",
                         color = Color.Gray,
                         fontSize = 13.sp,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        lineHeight = 18.sp
                     )
                 }
             }
@@ -206,8 +215,8 @@ fun WatchlistScreen(
             ) {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(
                         items = watchedMovies,
@@ -250,7 +259,7 @@ fun WatchlistScreen(
 }
 
 // -----------------------------------------------------------------------------
-// Horizontal List Row Item (Professional OTT Style)
+// Professional OTT-Style Item Card Row
 // -----------------------------------------------------------------------------
 @Composable
 fun WatchlistItemRow(
@@ -261,12 +270,12 @@ fun WatchlistItemRow(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(12.dp))
             .clickable { onMovieClick() },
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF141419)),
-        border = BorderStroke(1.dp, Color(0xFF22222D)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF131318)),
+        border = BorderStroke(1.dp, Color(0xFF1F1F2B)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(
             modifier = Modifier
@@ -274,12 +283,12 @@ fun WatchlistItemRow(
                 .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Thumbnail Image with Play Overlay
+            // Thumbnail container with smooth gradient and overlay
             Box(
                 modifier = Modifier
-                    .size(width = 90.dp, height = 56.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(Color(0xFF1C1C24)),
+                    .size(width = 96.dp, height = 60.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color(0xFF1A1A24)),
                 contentAlignment = Alignment.Center
             ) {
                 if (!movie.logo.isNullOrEmpty()) {
@@ -293,59 +302,74 @@ fun WatchlistItemRow(
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
                         contentDescription = null,
-                        tint = Color.Gray,
+                        tint = Color.Gray.copy(alpha = 0.5f),
                         modifier = Modifier.size(24.dp)
                     )
                 }
 
-                // Semi-transparent play badge overlay
+                // Dark gradient overlay for modern look
                 Box(
                     modifier = Modifier
-                        .size(28.dp)
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f))
+                            )
+                        )
+                )
+
+                // Circular play button indicator
+                Box(
+                    modifier = Modifier
+                        .size(26.dp)
                         .clip(CircleShape)
-                        .background(Color.Black.copy(alpha = 0.5f)),
+                        .background(Color.Black.copy(alpha = 0.55f))
+                        .border(1.dp, Color.White.copy(alpha = 0.15f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
                         contentDescription = "Play",
                         tint = Color.White,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.formatHorizontalSpacer()) // Standard gap replacement
+            Spacer(modifier = Modifier.width(12.dp))
 
-            // Title & Info Section
+            // Title & Info Details
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 4.dp)
+                    .padding(horizontal = 2.dp)
             ) {
                 Text(
                     text = movie.title,
                     color = Color.White,
-                    fontSize = 15.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
 
-                Spacer(modifier = Modifier.height(3.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Box(
                         modifier = Modifier
-                            .size(6.dp)
+                            .size(5.dp)
                             .clip(CircleShape)
                             .background(Color(0xFFE50914))
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = movie.group?.takeIf { it.isNotBlank() } ?: "Stream",
-                        color = Color.Gray,
-                        fontSize = 12.sp,
+                        text = movie.group?.takeIf { it.isNotBlank() } ?: "Live Stream",
+                        color = Color.Gray.copy(alpha = 0.9f),
+                        fontSize = 11.5.sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -355,25 +379,21 @@ fun WatchlistItemRow(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            // Delete Button (Glass Circle)
+            // Action Delete IconButton
             IconButton(
                 onClick = onDeleteClick,
                 modifier = Modifier
-                    .size(34.dp)
+                    .size(32.dp)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha =.05f))
+                    .background(Color.White.copy(alpha = 0.04f))
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
                     contentDescription = "Remove",
                     tint = Color.Gray,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
         }
     }
 }
-
-// Helper extension or standard modifier spacer
-@Composable
-private fun Modifier.formatHorizontalSpacer() = this.then(Modifier.width(12.dp))

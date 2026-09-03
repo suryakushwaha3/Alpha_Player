@@ -38,6 +38,7 @@ fun MyNavGraph() {
                 navController = navController,
 
                 onLoginClick = {
+                    // Login successful hone par hi Home screen par jayega (Aur AuthRepository ensure karega ki verified ho)
                     navController.navigate(MyNavRoutes.HomeScreen) {
                         popUpTo(MyNavRoutes.LoginScreen) {
                             inclusive = true
@@ -47,15 +48,11 @@ fun MyNavGraph() {
                 },
 
                 onSignUpClick = {
-
                     navController.navigate(MyNavRoutes.SignUpScreen)
-
                 },
 
                 onForgotPasswordClick = {
-
                     navController.navigate(MyNavRoutes.ForgotPasswordScreen)
-
                 }
 
             )
@@ -75,7 +72,9 @@ fun MyNavGraph() {
                     }
                 },
                 onCreateAccountClick = {
-                    navController.navigate(MyNavRoutes.HomeScreen) {
+                    // FIX: Account banne ke baad Home screen par nahi, balki Login screen par bhejo
+                    // taaki user pehle email verify kare aur phir login kare!
+                    navController.navigate(MyNavRoutes.LoginScreen) {
                         popUpTo(MyNavRoutes.SignUpScreen) {
                             inclusive = true
                         }
