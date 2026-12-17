@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
+import androidx.media3.common.MediaItem
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -30,7 +31,7 @@ import kotlinx.coroutines.tasks.await
 // Helper Composable function to detect Orientation
 @Composable
 fun rememberIsLandscape(): Boolean {
-    val configuration = LocalConfiguration.current
+    val configuration = MediaItem.LocalConfiguration.current
     return configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
 }
 
